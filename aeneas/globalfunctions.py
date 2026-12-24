@@ -668,7 +668,8 @@ def time_to_hhmmssmmm(time_value, decimal_separator="."):
     """
     if time_value is None:
         time_value = 0
-    tmp = time_value
+    # Preserve whole milliseconds when subtracting the integer seconds.
+    tmp = TimeValue(str(time_value)) if isinstance(time_value, float) else time_value
     hours = int(math.floor(tmp / 3600))
     tmp -= (hours * 3600)
     minutes = int(math.floor(tmp / 60))
