@@ -724,7 +724,7 @@ class BaseTTSWrapper(Loggable):
             if not succeeded:
                 self.log_crit(u"An unexpected error occurred in loop_function")
                 return (False, None)
-            duration, sr_nu, enc_nu, samples = data
+            duration, sample_rate, enc_nu, samples = data
             # store for later output
             anchors.append([current_time, fragment.identifier, fragment.text])
             # increase the character counter
@@ -734,6 +734,10 @@ class BaseTTSWrapper(Loggable):
             if duration > 0:
                 self.log([u"Fragment %d duration: %.3f", num, duration])
                 current_time += duration
+                # NOTE the samples might have been resampled while reading them,
+                #      hence their sample rate might differ from the one
+                #      in OUTPUT_AUDIO_FORMAT, see issue #260
+                output_file.audio_sample_rate = sample_rate
                 output_file.add_samples(samples, reverse=backwards)
             else:
                 self.log([u"Fragment %d has zero duration", num])
